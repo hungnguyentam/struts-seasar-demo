@@ -9,7 +9,16 @@ import java.util.Date;
 
 public class AuthService {
 
-    private final UserDao userDao = new UserDao();
+    private final UserDao userDao;
+
+    public AuthService() {
+        this.userDao = new UserDao();
+    }
+
+    // Package-visible constructor for tests to inject a mock UserDao
+    AuthService(UserDao userDao) {
+        this.userDao = userDao;
+    }
 
     public String register(String username, String email, String password, String confirmPassword) {
         if (isBlank(username) || isBlank(email) || isBlank(password) || isBlank(confirmPassword)) {
