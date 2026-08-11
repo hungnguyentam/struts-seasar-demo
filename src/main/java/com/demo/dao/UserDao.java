@@ -1,0 +1,126 @@
+package com.demo.dao;
+
+import com.demo.model.User;
+import com.demo.util.DatabaseUtil;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+
+public class UserDao {
+
+    public UserDao() {
+        DatabaseUtil.initialize();
+    }
+
+    public User findById(long id) {
+        String sql = "select * from users where id = ?";
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to query user by id", e);
+        }
+        return null;
+    }
+
+    public User findByUsername(String username) {
+        String sql = "select * from users where lower(username) = lower(?)";
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, username.trim());
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to query user by username", e);
+        }
+        return null;
+    }
+
+    public User findByEmail(String email) {
+        String sql = "select * from users where lower(email) = lower(?)";
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, email.trim());
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to query user by email", e);
+        }
+        return null;
+    }
+
+    public boolean existsByUsername(String username) {
+        return findByUsername(username) != null;
+    }
+
+    public boolean existsByEmail(String email) {
+        return findByEmail(email) != null;
+    }
+
+    public boolean insert(User user) {
+        String sql = "insert into users (username, email, password_hash, status, created_at, updated_at) values (?, ?, ?, ?, ?, ?)";
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, user.getEmail());
+            stmt.setString(3, user.getPasswordHash());
+            stmt.setString(4, user.getStatus());
+            stmt.setTimestamp(5, new Timestamp(user.getCreatedAt().getTime()));
+            stmt.setTimestamp(6, new Timestamp(user.getUpdatedAt().getTime()));
+            int affected = stmt.executeUpdate();
+            if (affected == 1) {
+                try (ResultSet keys = stmt.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        user.setId(keys.getLong(1));
+                    }
+                }
+                return true;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to insert user", e);
+        }
+        return false;
+    }
+
+    public boolean update(User user) {
+        String sql = "update users set username = ?, email = ?, password_hash = ?, status = ?, updated_at = ? where id = ?";
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, user.getEmail());
+            stmt.setString(3, user.getPasswordHash());
+            stmt.setString(4, user.getStatus());
+            stmt.setTimestamp(5, new Timestamp(user.getUpdatedAt().getTime()));
+            stmt.setLong(6, user.getId());
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to update user", e);
+        }
+    }
+
+    private User mapRow(ResultSet rs) throws SQLException {
+        User user = new User();
+        user.setId(rs.getLong("id"));
+        user.setUsername(rs.getString("username"));
+        user.setEmail(rs.getString("email"));
+        user.setPasswordHash(rs.getString("password_hash"));
+        user.setStatus(rs.getString("status"));
+        user.setCreatedAt(rs.getTimestamp("created_at"));
+        user.setUpdatedAt(rs.getTimestamp("updated_at"));
+        return user;
+    }
+}

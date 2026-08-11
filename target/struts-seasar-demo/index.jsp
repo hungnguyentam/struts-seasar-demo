@@ -1,0 +1,27 @@
+<%@ page contentType="text/html;charset=UTF-8" isELIgnored="false" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<html>
+<head>
+    <title>Struts2 Seasar Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="page-wrapper">
+    <div class="card home-card">
+        <c:choose>
+            <c:when test="${not empty sessionScope.currentUser}">
+                <h2>Xin chào, ${sessionScope.currentUser.username}</h2>
+                <p><a class="button-primary" href="logout">Đăng xuất</a></p>
+            </c:when>
+            <c:otherwise>
+                <h2>Welcome to Struts2 Seasar Demo</h2>
+                <ul>
+                    <li><a href="login">Đăng nhập</a></li>
+                    <li><a href="register">Đăng ký</a></li>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </div>
+</div>
+</body>
+</html>
