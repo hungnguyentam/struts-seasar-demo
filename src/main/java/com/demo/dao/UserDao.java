@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserDao {
 
@@ -61,6 +63,21 @@ public class UserDao {
             throw new IllegalStateException("Unable to query user by email", e);
         }
         return null;
+    }
+
+    public List<User> findAll() {
+        String sql = "select * from users order by created_at desc, id desc";
+        List<User> users = new ArrayList<>();
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                users.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to list users", e);
+        }
+        return users;
     }
 
     public boolean existsByUsername(String username) {

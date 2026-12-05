@@ -6,6 +6,7 @@ import com.demo.util.PasswordUtil;
 
 import javax.servlet.http.HttpSession;
 import java.util.Date;
+import java.util.List;
 
 public class AuthService {
 
@@ -65,6 +66,10 @@ public class AuthService {
             return null;
         }
         return user;
+    }
+
+    public List<User> getAllUsers() {
+        return userDao.findAll();
     }
 
     public void logout(HttpSession session) {

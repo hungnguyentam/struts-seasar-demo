@@ -21,6 +21,11 @@
             <result name="input">/register.jsp</result>
         </action>
 
+        <action name="users"
+                class="com.demo.action.UsersAction">
+            <result name="success">/users.jsp</result>
+        </action>
+
         <action name="login"
                 class="com.demo.action.LoginAction">
             <result name="success" type="redirect">${#request.contextPath}/</result>

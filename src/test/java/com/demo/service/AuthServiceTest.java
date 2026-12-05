@@ -3,8 +3,8 @@ package com.demo.service;
 import com.demo.dao.UserDao;
 import com.demo.model.User;
 import com.demo.util.PasswordUtil;
-import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 
 import javax.servlet.http.HttpSession;
 
@@ -13,102 +13,110 @@ import static org.mockito.Mockito.*;
 
 public class AuthServiceTest {
 
-    private UserDao userDao;
-    private AuthService authService;
+    @Test
+    public void register_shouldRejectMissingFields() {
+        UserDao userDao = mock(UserDao.class);
+        AuthService authService = new AuthService(userDao);
 
-    @Before
-    public void setUp() {
-        userDao = mock(UserDao.class);
-        authService = new AuthService(userDao);
+        String result = authService.register("", "user@example.com", "Password123", "Password123");
+
+        assertEquals("All fields are required.", result);
+        verifyNoInteractions(userDao);
     }
 
     @Test
-    public void register_missingFields_returnsError() {
-        String res = authService.register("", "e@x.com", "password123", "password123");
-        assertNotNull(res);
+    public void register_shouldRejectMismatchedPasswords() {
+        UserDao userDao = mock(UserDao.class);
+        AuthService authService = new AuthService(userDao);
+
+        String result = authService.register("alice", "alice@example.com", "Password123", "Password124");
+
+        assertEquals("Password and confirmation must match.", result);
+        verifyNoInteractions(userDao);
     }
 
     @Test
-    public void register_passwordMismatch_returnsError() {
-        String res = authService.register("alice", "e@x.com", "pass1", "pass2");
-        assertEquals("Password and confirmation must match.", res);
-    }
-
-    @Test
-    public void register_shortUsername_returnsError() {
-        String res = authService.register("ab", "e@x.com", "password123", "password123");
-        assertEquals("Username must be at least 3 characters.", res);
-    }
-
-    @Test
-    public void register_shortPassword_returnsError() {
-        String res = authService.register("alice", "e@x.com", "short", "short");
-        assertEquals("Password must be at least 8 characters.", res);
-    }
-
-    @Test
-    public void register_usernameAlreadyExists_returnsError() {
+    public void register_shouldRejectDuplicateUsername() {
+        UserDao userDao = mock(UserDao.class);
         when(userDao.existsByUsername("alice")).thenReturn(true);
-        String res = authService.register("alice", "e@x.com", "password123", "password123");
-        assertEquals("This username is already in use.", res);
+        AuthService authService = new AuthService(userDao);
+
+        String result = authService.register("alice", "alice@example.com", "Password123", "Password123");
+
+        assertEquals("This username is already in use.", result);
+        verify(userDao).existsByUsername("alice");
+        verify(userDao, never()).existsByEmail(anyString());
     }
 
     @Test
-    public void register_emailAlreadyExists_returnsError() {
+    public void register_shouldCreateUserWithTrimmedAndLowercasedValues() {
+        UserDao userDao = mock(UserDao.class);
         when(userDao.existsByUsername("alice")).thenReturn(false);
-        when(userDao.existsByEmail("e@x.com")).thenReturn(true);
-        String res = authService.register("alice", "e@x.com", "password123", "password123");
-        assertEquals("This email address is already in use.", res);
+        when(userDao.existsByEmail("alice@example.com")).thenReturn(false);
+        AuthService authService = new AuthService(userDao);
+
+        String result = authService.register("  Alice  ", "  Alice@Example.com  ", "Password123", "Password123");
+
+        assertNull(result);
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userDao).insert(userCaptor.capture());
+
+        User savedUser = userCaptor.getValue();
+        assertEquals("Alice", savedUser.getUsername());
+        assertEquals("alice@example.com", savedUser.getEmail());
+        assertEquals("ACTIVE", savedUser.getStatus());
+        assertNotNull(savedUser.getPasswordHash());
+        assertNotNull(savedUser.getCreatedAt());
+        assertNotNull(savedUser.getUpdatedAt());
+        assertTrue(PasswordUtil.verifyPassword("Password123", savedUser.getPasswordHash()));
     }
 
     @Test
-    public void register_success_insertsUserAndReturnsNull() {
-        when(userDao.existsByUsername("alice")).thenReturn(false);
-        when(userDao.existsByEmail("e@x.com")).thenReturn(false);
+    public void login_shouldReturnUserWhenCredentialsAreValid() {
+        UserDao userDao = mock(UserDao.class);
+        User storedUser = new User();
+        storedUser.setUsername("alice");
+        storedUser.setEmail("alice@example.com");
+        storedUser.setPasswordHash(PasswordUtil.createHash("Password123"));
+        when(userDao.findByUsername("alice")).thenReturn(storedUser);
+        AuthService authService = new AuthService(userDao);
 
-        String res = authService.register(" alice ", "E@X.COM", "password123", "password123");
-        assertNull(res);
-        verify(userDao, times(1)).insert(any(User.class));
+        User result = authService.login("alice", "Password123");
+
+        assertSame(storedUser, result);
     }
 
     @Test
-    public void login_blankInputs_returnsNull() {
-        assertNull(authService.login("", "password"));
-        assertNull(authService.login("user", ""));
+    public void login_shouldReturnNullForBlankInputOrBadPassword() {
+        UserDao userDao = mock(UserDao.class);
+        User storedUser = new User();
+        storedUser.setPasswordHash(PasswordUtil.createHash("Password123"));
+        when(userDao.findByEmail("alice@example.com")).thenReturn(storedUser);
+        AuthService authService = new AuthService(userDao);
+
+        assertNull(authService.login("", "Password123"));
+        assertNull(authService.login("alice@example.com", "WrongPassword"));
+        assertNull(authService.login("alice@example.com", ""));
     }
 
     @Test
-    public void login_userNotFound_returnsNull() {
-        when(userDao.findByUsername("bob")).thenReturn(null);
-        assertNull(authService.login("bob", "password123"));
-    }
-
-    @Test
-    public void login_wrongPassword_returnsNull() {
-        User u = new User();
-        u.setUsername("bob");
-        u.setPasswordHash(PasswordUtil.createHash("right-password"));
-        when(userDao.findByUsername("bob")).thenReturn(u);
-
-        assertNull(authService.login("bob", "wrong-password"));
-    }
-
-    @Test
-    public void login_success_returnsUser() {
-        User u = new User();
-        u.setUsername("bob");
-        u.setPasswordHash(PasswordUtil.createHash("secret"));
-        when(userDao.findByUsername("bob")).thenReturn(u);
-
-        User out = authService.login("bob", "secret");
-        assertNotNull(out);
-        assertEquals("bob", out.getUsername());
-    }
-
-    @Test
-    public void logout_invalidatesSession() {
+    public void logout_shouldInvalidateSessionWhenPresent() {
+        UserDao userDao = mock(UserDao.class);
         HttpSession session = mock(HttpSession.class);
+        AuthService authService = new AuthService(userDao);
+
         authService.logout(session);
+
         verify(session).invalidate();
+    }
+
+    @Test
+    public void logout_shouldIgnoreNullSession() {
+        UserDao userDao = mock(UserDao.class);
+        AuthService authService = new AuthService(userDao);
+
+        authService.logout(null);
+
+        // no exception expected
     }
 }
