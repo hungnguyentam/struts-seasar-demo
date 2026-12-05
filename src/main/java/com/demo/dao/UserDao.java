@@ -88,16 +88,30 @@ public class UserDao {
         return findByEmail(email) != null;
     }
 
+    public boolean existsByRole(String role) {
+        String sql = "select 1 from users where role = ? fetch first 1 rows only";
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, role);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to check user role", e);
+        }
+    }
+
     public boolean insert(User user) {
-        String sql = "insert into users (username, email, password_hash, status, created_at, updated_at) values (?, ?, ?, ?, ?, ?)";
+        String sql = "insert into users (username, email, password_hash, status, role, created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?)";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getPasswordHash());
             stmt.setString(4, user.getStatus());
-            stmt.setTimestamp(5, new Timestamp(user.getCreatedAt().getTime()));
-            stmt.setTimestamp(6, new Timestamp(user.getUpdatedAt().getTime()));
+            stmt.setString(5, user.getRole());
+            stmt.setTimestamp(6, new Timestamp(user.getCreatedAt().getTime()));
+            stmt.setTimestamp(7, new Timestamp(user.getUpdatedAt().getTime()));
             int affected = stmt.executeUpdate();
             if (affected == 1) {
                 try (ResultSet keys = stmt.getGeneratedKeys()) {
@@ -114,15 +128,16 @@ public class UserDao {
     }
 
     public boolean update(User user) {
-        String sql = "update users set username = ?, email = ?, password_hash = ?, status = ?, updated_at = ? where id = ?";
+        String sql = "update users set username = ?, email = ?, password_hash = ?, status = ?, role = ?, updated_at = ? where id = ?";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getPasswordHash());
             stmt.setString(4, user.getStatus());
-            stmt.setTimestamp(5, new Timestamp(user.getUpdatedAt().getTime()));
-            stmt.setLong(6, user.getId());
+            stmt.setString(5, user.getRole());
+            stmt.setTimestamp(6, new Timestamp(user.getUpdatedAt().getTime()));
+            stmt.setLong(7, user.getId());
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("Unable to update user", e);
@@ -136,6 +151,7 @@ public class UserDao {
         user.setEmail(rs.getString("email"));
         user.setPasswordHash(rs.getString("password_hash"));
         user.setStatus(rs.getString("status"));
+        user.setRole(rs.getString("role"));
         user.setCreatedAt(rs.getTimestamp("created_at"));
         user.setUpdatedAt(rs.getTimestamp("updated_at"));
         return user;

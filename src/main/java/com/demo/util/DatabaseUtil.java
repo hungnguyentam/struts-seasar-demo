@@ -37,8 +37,15 @@ public final class DatabaseUtil {
                                     + "email varchar(150) not null, "
                                     + "password_hash varchar(512) not null, "
                                     + "status varchar(20) not null, "
+                                    + "role varchar(10) not null default 'USER', "
                                     + "created_at timestamp not null, "
                                     + "updated_at timestamp not null)"
+                    );
+                }
+            } else if (!columnExists(connection, "USERS", "ROLE")) {
+                try (Statement stmt = connection.createStatement()) {
+                    stmt.executeUpdate(
+                        "alter table users add column role varchar(10) not null default 'USER'"
                     );
                 }
             }
@@ -53,6 +60,15 @@ public final class DatabaseUtil {
         DatabaseMetaData metaData = connection.getMetaData();
         try (ResultSet tables = metaData.getTables(null, null, tableName.toUpperCase(), new String[]{"TABLE"})) {
             return tables.next();
+        }
+    }
+
+    private static boolean columnExists(Connection connection, String tableName, String columnName)
+            throws SQLException {
+        DatabaseMetaData metaData = connection.getMetaData();
+        try (ResultSet columns = metaData.getColumns(null, null,
+                tableName.toUpperCase(), columnName.toUpperCase())) {
+            return columns.next();
         }
     }
 

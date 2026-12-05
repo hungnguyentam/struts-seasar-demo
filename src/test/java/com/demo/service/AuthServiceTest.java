@@ -64,6 +64,7 @@ public class AuthServiceTest {
         User savedUser = userCaptor.getValue();
         assertEquals("Alice", savedUser.getUsername());
         assertEquals("alice@example.com", savedUser.getEmail());
+        assertEquals("USER", savedUser.getRole());
         assertEquals("ACTIVE", savedUser.getStatus());
         assertNotNull(savedUser.getPasswordHash());
         assertNotNull(savedUser.getCreatedAt());

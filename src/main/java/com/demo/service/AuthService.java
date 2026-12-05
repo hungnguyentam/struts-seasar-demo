@@ -46,6 +46,7 @@ public class AuthService {
         user.setEmail(email.trim().toLowerCase());
         user.setPasswordHash(PasswordUtil.createHash(password));
         user.setStatus("ACTIVE");
+        user.setRole("USER");
         Date now = new Date();
         user.setCreatedAt(now);
         user.setUpdatedAt(now);

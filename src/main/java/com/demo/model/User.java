@@ -9,6 +9,7 @@ public class User {
     private String email;
     private String passwordHash;
     private String status;
+    private String role;
     private Date createdAt;
     private Date updatedAt;
 
@@ -50,6 +51,14 @@ public class User {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public Date getCreatedAt() {
