@@ -1,4 +1,7 @@
-# Copilot Instructions
+# Project Instructions (GitHub Copilot & Claude Code)
+
+> Shared source of truth for AI agents. Copilot reads this file directly;
+> Claude Code imports it from `CLAUDE.md`.
 
 ## Purpose
 
@@ -27,6 +30,33 @@ Start by inspecting these files when investigating a change:
 The repository is Maven-based. There is no Gradle build.
 
 `target/` contains generated build output and should not be modified manually.
+
+Known stack (verify in `pom.xml` before relying on it): Java 8, Struts2 2.3.37, Seasar2 (s2-framework) 2.4.48, Servlet API 2.5, JSTL 1.2, Apache Derby 10.14.2.0, JUnit 4.13.2, Mockito 3.12.4. Packaged as `target/struts-seasar-demo.war` and deployed to Tomcat 8.5 by `install.sh`.
+
+---
+
+## Development Practices
+
+- Write tests before code (TDD). For bugs, write a failing test first, then fix (Prove-It pattern).
+- Test at the lowest level that captures the behavior: unit > integration > end-to-end.
+- Run `mvn test` after every change; run `mvn clean package` before considering work done.
+- Build in small, verifiable increments: implement → test → verify → commit.
+- Never mix formatting changes with behavior changes.
+- Review changes across five axes: correctness, readability, architecture, security, performance.
+- Always: validate user input, run tests before commits.
+- Ask first: database schema changes, new dependencies, framework/Java version changes.
+- Never: commit secrets, remove or skip failing tests, skip verification.
+
+---
+
+## Agent Skills and Custom Agents
+
+- Skills live in `.claude/skills/<name>/SKILL.md` (installed from `addyosmani/agent-skills`, pinned in `skills-lock.json`). Both Copilot and Claude Code discover this folder; load the matching skill before starting a task it covers (e.g. `test-driven-development`, `debugging-and-error-recovery`, `code-review-and-quality`, `security-and-hardening`).
+- Custom agents exist for both tools with the same names and behavior:
+  - Copilot: `.github/agents/<name>.agent.md`
+  - Claude Code: `.claude/agents/<name>.md`
+  - Agents: `code-reviewer`, `unit-test-writer`, `bug-fixer`, `security-auditor`.
+- When changing an agent, update both copies.
 
 ---
 
