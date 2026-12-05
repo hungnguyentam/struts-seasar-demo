@@ -53,6 +53,13 @@
             <result name="success" type="redirect">/login</result>
         </action>
 
+        <action name="change-password"
+                class="com.demo.action.ChangePasswordAction">
+            <result name="success" type="redirect">${redirectTarget}</result>
+            <result name="input">/WEB-INF/jsp/change-password.jsp</result>
+            <result name="login" type="redirect">/login</result>
+        </action>
+
         <action name="welcome"
                 class="com.demo.action.WelcomeAction">
             <result name="success">/welcome.jsp</result>
