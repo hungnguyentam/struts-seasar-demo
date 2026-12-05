@@ -10,7 +10,7 @@
     <div class="card home-card">
         <c:choose>
             <c:when test="${not empty sessionScope.currentUser}">
-                <h2>Xin chào, ${sessionScope.currentUser.username}</h2>
+                <h2>Xin chào, <c:out value="${sessionScope.currentUser.username}" /></h2>
                 <ul>
                     <c:if test="${sessionScope.currentUser.role == 'ADMIN'}">
                         <li><a href="register">Đăng ký</a></li>
@@ -23,8 +23,6 @@
                 <h2>Welcome to Struts2 Seasar Demo</h2>
                 <ul>
                     <li><a href="login">Đăng nhập</a></li>
-                    <li><a href="register">Đăng ký</a></li>
-                    <li><a href="users">Danh sách đăng ký</a></li>
                 </ul>
             </c:otherwise>
         </c:choose>

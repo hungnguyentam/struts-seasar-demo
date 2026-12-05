@@ -128,7 +128,7 @@ public class LoginActionTest {
         assertEquals("success", action.execute());
         verify(rememberMeService).issue(42);
         verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
-                org.mockito.ArgumentMatchers.contains("remember=selector:validator"));
+                org.mockito.ArgumentMatchers.contains("remember_me=selector:validator"));
     }
 
     @Test
@@ -146,5 +146,27 @@ public class LoginActionTest {
 
         assertEquals("success", action.execute());
         verify(rememberMeService, never()).issue(42);
+    }
+
+    @Test
+    public void post_shouldRevokeExistingRememberCookieWhenUnchecked() {
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getSession(false)).thenReturn(oldSession);
+        when(request.getSession(true)).thenReturn(newSession);
+        when(request.getCookies()).thenReturn(new javax.servlet.http.Cookie[] {
+                new javax.servlet.http.Cookie("remember_me", "selector:validator")
+        });
+
+        User user = new User();
+        user.setId(42);
+        when(authService.login("alice", "Password123")).thenReturn(user);
+        action.setUsernameOrEmail("alice");
+        action.setPassword("Password123");
+        action.setRememberMe(false);
+
+        assertEquals("success", action.execute());
+        verify(rememberMeService).revoke("selector:validator");
+        verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
+                org.mockito.ArgumentMatchers.contains("Max-Age=0"));
     }
 }

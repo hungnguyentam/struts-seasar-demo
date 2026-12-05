@@ -12,14 +12,14 @@
     <div class="card">
         <h2>Đăng nhập</h2>
         <c:if test="${not empty message}">
-            <div class="alert">${message}</div>
+            <div class="alert"><c:out value="${message}" /></div>
         </c:if>
         <div id="login-error" class="alert" style="display:none"></div>
         <form id="login-form" action="login" method="post">
             <input type="hidden" name="returnUrl" value="<c:out value="${returnUrl}" />" />
             <div class="form-field">
                 <label>Username hoặc Email:</label>
-                <input id="login-usernameOrEmail" type="text" name="usernameOrEmail" value="${usernameOrEmail}" />
+                <input id="login-usernameOrEmail" type="text" name="usernameOrEmail" value="<c:out value="${usernameOrEmail}" />" />
             </div>
             <div class="form-field">
                 <label>Password:</label>

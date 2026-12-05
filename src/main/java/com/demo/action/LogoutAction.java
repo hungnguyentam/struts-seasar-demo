@@ -32,7 +32,7 @@ public class LogoutAction extends ActionSupport
             Cookie[] cookies = request.getCookies();
             if (cookies != null) {
                 for (Cookie cookie : cookies) {
-                    if ("remember".equals(cookie.getName())) {
+                    if ("remember_me".equals(cookie.getName())) {
                         rememberMeService.revoke(cookie.getValue());
                         break;
                     }

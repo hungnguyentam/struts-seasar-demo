@@ -3,6 +3,7 @@ package com.demo.interceptor;
 import com.demo.model.User;
 import com.opensymphony.xwork2.ActionInvocation;
 import com.opensymphony.xwork2.interceptor.AbstractInterceptor;
+import org.apache.struts2.ServletActionContext;
 import org.apache.struts2.interceptor.ServletResponseAware;
 
 import javax.servlet.http.HttpServletResponse;
@@ -26,8 +27,12 @@ public class AdminInterceptor extends AbstractInterceptor
         }
         if (!(currentUser instanceof User)
                 || !"ADMIN".equals(((User) currentUser).getRole())) {
-            if (response != null) {
-                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            HttpServletResponse httpResponse = response;
+            if (httpResponse == null) {
+                httpResponse = ServletActionContext.getResponse();
+            }
+            if (httpResponse != null) {
+                httpResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
             }
             return "forbidden";
         }

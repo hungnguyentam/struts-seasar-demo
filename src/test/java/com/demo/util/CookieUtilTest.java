@@ -16,9 +16,9 @@ public class CookieUtilTest {
         when(request.getContextPath()).thenReturn("/demo");
         when(request.isSecure()).thenReturn(true);
 
-        String header = CookieUtil.build(request, "remember=token", 1209600);
+        String header = CookieUtil.build(request, "remember_me=token", 1209600);
 
-        assertEquals("remember=token; Path=/demo; Max-Age=1209600; HttpOnly; Secure",
+        assertEquals("remember_me=token; Path=/demo; Max-Age=1209600; HttpOnly; Secure",
                 header);
     }
 
@@ -28,9 +28,9 @@ public class CookieUtilTest {
         when(request.getContextPath()).thenReturn("");
         when(request.isSecure()).thenReturn(false);
 
-        String header = CookieUtil.build(request, "remember=token", 0);
+        String header = CookieUtil.build(request, "remember_me=token", 0);
 
-        assertEquals("remember=token; Path=/; Max-Age=0; HttpOnly", header);
+        assertEquals("remember_me=token; Path=/; Max-Age=0; HttpOnly", header);
     }
 
     @Test
@@ -41,6 +41,6 @@ public class CookieUtilTest {
 
         String header = CookieUtil.delete(request);
 
-        assertEquals("remember=; Path=/demo; Max-Age=0; HttpOnly", header);
+        assertEquals("remember_me=; Path=/demo; Max-Age=0; HttpOnly", header);
     }
 }

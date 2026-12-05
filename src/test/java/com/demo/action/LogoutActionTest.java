@@ -46,7 +46,7 @@ public class LogoutActionTest {
         HttpSession session = mock(HttpSession.class);
         when(request.getSession(false)).thenReturn(session);
         when(request.getCookies()).thenReturn(new javax.servlet.http.Cookie[] {
-                new javax.servlet.http.Cookie("remember", "selector:validator")
+                new javax.servlet.http.Cookie("remember_me", "selector:validator")
         });
         action.setServletRequest(request);
         action.setServletResponse(response);

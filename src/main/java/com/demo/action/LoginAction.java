@@ -12,6 +12,7 @@ import org.apache.struts2.interceptor.ServletResponseAware;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import javax.servlet.http.Cookie;
 
 public class LoginAction extends ActionSupport
         implements ServletRequestAware, ServletResponseAware {
@@ -70,9 +71,23 @@ public class LoginAction extends ActionSupport
             if (rememberMe) {
                 String cookieValue = rememberMeService.issue(user.getId());
                 String cookieHeader = CookieUtil.build(
-                        request, "remember=" + cookieValue, 1209600);
+                        request, "remember_me=" + cookieValue, 1209600);
                 if (response != null) {
                     response.addHeader("Set-Cookie", cookieHeader);
+                }
+            } else {
+                Cookie[] cookies = request.getCookies();
+                if (cookies != null) {
+                    for (Cookie cookie : cookies) {
+                        if ("remember_me".equals(cookie.getName())) {
+                            rememberMeService.revoke(cookie.getValue());
+                            if (response != null) {
+                                response.addHeader("Set-Cookie",
+                                        CookieUtil.delete(request));
+                            }
+                            break;
+                        }
+                    }
                 }
             }
         }

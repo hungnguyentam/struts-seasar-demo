@@ -118,10 +118,11 @@ public class AuthFilterTest {
 
     @Test
     public void shouldRestoreSessionFromValidRememberCookie() throws Exception {
-        when(request.getSession(false)).thenReturn(null);
+        HttpSession oldSession = mock(HttpSession.class);
+        when(request.getSession(false)).thenReturn(oldSession);
         when(request.getSession(true)).thenReturn(session);
         when(request.getCookies()).thenReturn(new Cookie[] {
-                new Cookie("remember", "selector:validator")
+                new Cookie("remember_me", "selector:validator")
         });
         RememberMeService.AuthResult result =
                 new RememberMeService.AuthResult(42, "selector:newvalidator");
@@ -132,9 +133,10 @@ public class AuthFilterTest {
 
         filter.doFilter(request, response, chain);
 
+        verify(oldSession).invalidate();
         verify(session).setAttribute("currentUser", user);
         verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
-                org.mockito.ArgumentMatchers.contains("remember=selector:newvalidator"));
+                org.mockito.ArgumentMatchers.contains("remember_me=selector:newvalidator"));
         verify(chain).doFilter(request, response);
     }
 
@@ -142,7 +144,7 @@ public class AuthFilterTest {
     public void shouldDeleteCookieAndRedirectWhenRememberAuthenticationFails() throws Exception {
         when(request.getSession(false)).thenReturn(null);
         when(request.getCookies()).thenReturn(new Cookie[] {
-                new Cookie("remember", "bad:value")
+                new Cookie("remember_me", "bad:value")
         });
         when(rememberMeService.authenticate("bad:value")).thenReturn(null);
 

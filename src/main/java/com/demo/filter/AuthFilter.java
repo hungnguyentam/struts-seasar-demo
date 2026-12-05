@@ -99,7 +99,7 @@ public class AuthFilter implements Filter {
             return false;
         }
         for (Cookie cookie : cookies) {
-            if (!"remember".equals(cookie.getName())) {
+            if (!"remember_me".equals(cookie.getName())) {
                 continue;
             }
             RememberMeService.AuthResult result =
@@ -112,12 +112,19 @@ public class AuthFilter implements Filter {
                 rememberMeService.revoke(cookie.getValue());
                 return false;
             }
+            HttpSession oldSession = request.getSession(false);
+            if (oldSession != null) {
+                oldSession.invalidate();
+            }
             HttpSession session = request.getSession(true);
             session.setAttribute("currentUser", user);
+            long maxAge = Math.max(0,
+                    (result.getExpiresAt().getTime()
+                            - System.currentTimeMillis()) / 1000);
             response.addHeader("Set-Cookie",
                     CookieUtil.build(request,
-                            "remember=" + result.getCookieValue(),
-                            1209600));
+                            "remember_me=" + result.getCookieValue(),
+                            (int) maxAge));
             return true;
         }
         return false;
@@ -129,7 +136,7 @@ public class AuthFilter implements Filter {
             return false;
         }
         for (Cookie cookie : cookies) {
-            if ("remember".equals(cookie.getName())) {
+            if ("remember_me".equals(cookie.getName())) {
                 return true;
             }
         }

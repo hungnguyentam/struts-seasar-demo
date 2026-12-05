@@ -27,6 +27,8 @@ public class ReturnUrlsTest {
         assertFalse(ReturnUrls.isSafe("http://evil.com"));
         assertFalse(ReturnUrls.isSafe("welcome"));
         assertFalse(ReturnUrls.isSafe("/welcome\nnext"));
+        assertFalse(ReturnUrls.isSafe("/%{script}"));
+        assertFalse(ReturnUrls.isSafe("/$%7Bscript%7D"));
     }
 
     @Test

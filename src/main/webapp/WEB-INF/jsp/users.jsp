@@ -25,9 +25,9 @@
                     <tbody>
                     <c:forEach var="user" items="${users}">
                         <tr>
-                            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">${user.username}</td>
-                            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">${user.email}</td>
-                            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">${user.status}</td>
+                            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);"><c:out value="${user.username}" /></td>
+                            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);"><c:out value="${user.email}" /></td>
+                            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);"><c:out value="${user.status}" /></td>
                         </tr>
                     </c:forEach>
                     </tbody>

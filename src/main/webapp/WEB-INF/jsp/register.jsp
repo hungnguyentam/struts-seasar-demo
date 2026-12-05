@@ -12,17 +12,17 @@
     <div class="card">
         <h2>Đăng ký thành viên</h2>
         <c:if test="${not empty message}">
-            <div class="alert">${message}</div>
+            <div class="alert"><c:out value="${message}" /></div>
         </c:if>
         <div id="register-error" class="alert" style="display:none"></div>
         <form id="register-form" action="register" method="post">
             <div class="form-field">
                 <label>Username:</label>
-                <input id="register-username" type="text" name="username" value="${username}" />
+                <input id="register-username" type="text" name="username" value="<c:out value="${username}" />" />
             </div>
             <div class="form-field">
                 <label>Email:</label>
-                <input id="register-email" type="email" name="email" value="${email}" />
+                <input id="register-email" type="email" name="email" value="<c:out value="${email}" />" />
             </div>
             <div class="form-field">
                 <label>Password:</label>

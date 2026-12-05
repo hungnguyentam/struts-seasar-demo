@@ -23,7 +23,7 @@ public final class CookieUtil {
     }
 
     public static String delete(HttpServletRequest request) {
-        StringBuilder header = new StringBuilder("remember=");
+        StringBuilder header = new StringBuilder("remember_me=");
         header.append("; Path=");
         header.append(cookiePath(request));
         header.append("; Max-Age=0");

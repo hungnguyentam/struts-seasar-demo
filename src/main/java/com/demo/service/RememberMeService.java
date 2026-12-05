@@ -68,7 +68,8 @@ public class RememberMeService {
         String newValidator = randomHex(16);
         tokenDao.updateValidatorHash(parts[0], hash(newValidator));
         return new AuthResult(token.getUserId(),
-                parts[0] + ":" + newValidator);
+                parts[0] + ":" + newValidator,
+                token.getExpiresAt());
     }
 
     public void revoke(String cookieValue) {
@@ -127,10 +128,17 @@ public class RememberMeService {
     public static class AuthResult {
         private final long userId;
         private final String cookieValue;
+        private final Date expiresAt;
 
         public AuthResult(long userId, String cookieValue) {
+            this(userId, cookieValue,
+                    new Date(System.currentTimeMillis() + FOURTEEN_DAYS));
+        }
+
+        public AuthResult(long userId, String cookieValue, Date expiresAt) {
             this.userId = userId;
             this.cookieValue = cookieValue;
+            this.expiresAt = expiresAt;
         }
 
         public long getUserId() {
@@ -139,6 +147,10 @@ public class RememberMeService {
 
         public String getCookieValue() {
             return cookieValue;
+        }
+
+        public Date getExpiresAt() {
+            return expiresAt;
         }
     }
 }
