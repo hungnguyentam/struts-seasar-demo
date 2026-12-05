@@ -9,6 +9,9 @@
 <div class="page-wrapper">
     <div class="card home-card">
         <h2>Danh sách đăng ký</h2>
+        <c:if test="${not empty flashMessage}">
+            <div class="alert"><c:out value="${flashMessage}" /></div>
+        </c:if>
         <c:choose>
             <c:when test="${not empty users}">
                 <table style="width: 100%; border-collapse: collapse; color: white;">

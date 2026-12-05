@@ -31,7 +31,7 @@
 
         <action name="register"
                 class="com.demo.action.RegisterAction">
-            <result name="success">/login.jsp</result>
+            <result name="success" type="redirectAction">users</result>
             <result name="input">/WEB-INF/jsp/register.jsp</result>
             <interceptor-ref name="adminStack" />
         </action>

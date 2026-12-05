@@ -2,8 +2,12 @@ package com.demo.action;
 
 import com.demo.service.AuthService;
 import com.opensymphony.xwork2.ActionSupport;
+import org.apache.struts2.interceptor.ServletRequestAware;
 
-public class RegisterAction extends ActionSupport {
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+public class RegisterAction extends ActionSupport implements ServletRequestAware {
 
     private String username;
     private String email;
@@ -11,7 +15,16 @@ public class RegisterAction extends ActionSupport {
     private String confirmPassword;
     private String message;
 
-    private final AuthService authService = new AuthService();
+    private final AuthService authService;
+    private HttpServletRequest request;
+
+    public RegisterAction() {
+        this(new AuthService());
+    }
+
+    RegisterAction(AuthService authService) {
+        this.authService = authService;
+    }
 
     @Override
     public String execute() {
@@ -20,7 +33,10 @@ public class RegisterAction extends ActionSupport {
             message = error;
             return INPUT;
         }
-        message = "Đăng ký thành công. Vui lòng đăng nhập.";
+        if (request != null) {
+            HttpSession session = request.getSession(true);
+            session.setAttribute("flashMessage", "Đăng ký thành công.");
+        }
         return SUCCESS;
     }
 
@@ -58,5 +74,10 @@ public class RegisterAction extends ActionSupport {
 
     public String getMessage() {
         return message;
+    }
+
+    @Override
+    public void setServletRequest(HttpServletRequest request) {
+        this.request = request;
     }
 }
