@@ -1,4 +1,4 @@
-#!bin/sh
+#!/bin/sh
 mvn clean package;
 
 echo "Deploying struts-seasar-demo.war to tomcat-8.5.100/webapps/"
