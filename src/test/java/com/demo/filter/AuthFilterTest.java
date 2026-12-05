@@ -154,4 +154,24 @@ public class AuthFilterTest {
                 org.mockito.ArgumentMatchers.contains("Max-Age=0"));
         verify(response).sendRedirect("/demo/login?returnUrl=%2Fusers");
     }
+
+    @Test
+    public void shouldRotateRememberCookieEvenWhenSessionIsAuthenticated() throws Exception {
+        when(session.getAttribute("currentUser")).thenReturn(new User());
+        when(request.getCookies()).thenReturn(new Cookie[] {
+                new Cookie("remember_me", "selector:validator")
+        });
+        RememberMeService.AuthResult result =
+                new RememberMeService.AuthResult(42, "selector:newvalidator");
+        when(rememberMeService.authenticate("selector:validator")).thenReturn(result);
+        User user = new User();
+        user.setId(42);
+        when(userDao.findById(42)).thenReturn(user);
+
+        filter.doFilter(request, response, chain);
+
+        verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
+                org.mockito.ArgumentMatchers.contains("remember_me=selector:newvalidator"));
+        verify(chain).doFilter(request, response);
+    }
 }

@@ -52,7 +52,13 @@ public class AuthFilter implements Filter {
             path = path.substring(contextPath.length());
         }
 
-        if (isWhitelisted(path) || isAuthenticated(httpRequest)) {
+        if (isWhitelisted(path)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        if (isAuthenticated(httpRequest)) {
+            rotateRememberCookie(httpRequest, httpResponse);
             chain.doFilter(request, response);
             return;
         }
@@ -143,6 +149,33 @@ public class AuthFilter implements Filter {
             }
         }
         return false;
+    }
+
+    private void rotateRememberCookie(HttpServletRequest request,
+                                      HttpServletResponse response) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return;
+        }
+        for (Cookie cookie : cookies) {
+            if (!"remember_me".equals(cookie.getName())) {
+                continue;
+            }
+            RememberMeService.AuthResult result =
+                    rememberMeService.authenticate(cookie.getValue());
+            if (result == null) {
+                response.addHeader("Set-Cookie", CookieUtil.delete(request));
+                return;
+            }
+            long maxAge = Math.max(0,
+                    (result.getExpiresAt().getTime()
+                            - System.currentTimeMillis()) / 1000);
+            response.addHeader("Set-Cookie",
+                    CookieUtil.build(request,
+                            "remember_me=" + result.getCookieValue(),
+                            (int) maxAge));
+            return;
+        }
     }
 
     private String encode(String value) throws UnsupportedEncodingException {
