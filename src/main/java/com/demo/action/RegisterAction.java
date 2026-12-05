@@ -48,6 +48,10 @@ public class RegisterAction extends ActionSupport
         }
         String error = authService.register(username, email, password, confirmPassword);
         if (error != null) {
+            if (request != null) {
+                HttpSession session = request.getSession(true);
+                csrfToken = CsrfUtil.issue(session);
+            }
             message = error;
             return INPUT;
         }

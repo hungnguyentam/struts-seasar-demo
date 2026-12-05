@@ -6,6 +6,10 @@
 </head>
 <body>
 <h2>Xin chào, <c:out value="${username}" /></h2>
-<p><a href="logout">Đăng xuất</a></p>
+<form action="logout" method="post">
+    <input type="hidden" name="csrfToken"
+           value="<c:out value="${sessionScope.csrfToken}" />" />
+    <button type="submit">Đăng xuất</button>
+</form>
 </body>
 </html>

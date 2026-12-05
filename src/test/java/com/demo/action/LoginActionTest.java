@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.mockito.Mockito.mock;
@@ -110,8 +111,8 @@ public class LoginActionTest {
         assertEquals("input", action.execute());
         assertEquals("Tên đăng nhập/email hoặc mật khẩu không đúng.", action.getMessage());
         assertEquals("/users", action.getReturnUrl());
+        assertNotNull(action.getCsrfToken());
         assertSame(null, action.getRedirectTarget());
-        verify(request, never()).getSession(true);
     }
 
     @Test

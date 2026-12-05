@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -48,6 +49,17 @@ public class RegisterActionTest {
                 "Password123", "Password124"))
                 .thenReturn("Password and confirmation must match.");
         RegisterAction action = new RegisterAction(authService);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        HttpSession session = mock(HttpSession.class);
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getSession(false)).thenReturn(session);
+        when(request.getSession(true)).thenReturn(session);
+        when(request.getParameter("csrfToken")).thenReturn("csrf-token");
+        when(session.getAttribute(com.demo.util.CsrfUtil.SESSION_KEY))
+                .thenReturn("csrf-token");
+        action.setServletRequest(request);
+        action.setServletResponse(response);
         action.setUsername("alice");
         action.setEmail("alice@example.com");
         action.setPassword("Password123");
@@ -55,6 +67,7 @@ public class RegisterActionTest {
 
         assertEquals("input", action.execute());
         assertEquals("Password and confirmation must match.", action.getMessage());
+        assertNotNull(action.getCsrfToken());
     }
 
     @Test

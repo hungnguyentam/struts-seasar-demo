@@ -18,9 +18,15 @@ public class LogoutActionTest {
     public void execute_shouldInvalidateExistingSession() {
         LogoutAction action = new LogoutAction(mock(RememberMeService.class));
         HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
         HttpSession session = mock(HttpSession.class);
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getParameter("csrfToken")).thenReturn("csrf-token");
         when(request.getSession(false)).thenReturn(session);
+        when(session.getAttribute(com.demo.util.CsrfUtil.SESSION_KEY))
+                .thenReturn("csrf-token");
         action.setServletRequest(request);
+        action.setServletResponse(response);
 
         assertEquals("success", action.execute());
         verify(session).invalidate();
@@ -30,10 +36,14 @@ public class LogoutActionTest {
     public void execute_shouldIgnoreMissingSession() {
         LogoutAction action = new LogoutAction(mock(RememberMeService.class));
         HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getParameter("csrfToken")).thenReturn("csrf-token");
         when(request.getSession(false)).thenReturn(null);
         action.setServletRequest(request);
+        action.setServletResponse(response);
 
-        assertEquals("success", action.execute());
+        assertEquals("forbidden", action.execute());
     }
 
     @Test
@@ -43,7 +53,11 @@ public class LogoutActionTest {
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpServletResponse response = mock(HttpServletResponse.class);
         HttpSession session = mock(HttpSession.class);
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getParameter("csrfToken")).thenReturn("csrf-token");
         when(request.getSession(false)).thenReturn(session);
+        when(session.getAttribute(com.demo.util.CsrfUtil.SESSION_KEY))
+                .thenReturn("csrf-token");
         when(request.getCookies()).thenReturn(new javax.servlet.http.Cookie[] {
                 new javax.servlet.http.Cookie("remember_me", "selector:validator")
         });
@@ -64,6 +78,19 @@ public class LogoutActionTest {
         HttpServletResponse response = mock(HttpServletResponse.class);
         when(request.getMethod()).thenReturn("POST");
         when(request.getParameter("csrfToken")).thenReturn(null);
+        action.setServletRequest(request);
+        action.setServletResponse(response);
+
+        assertEquals("forbidden", action.execute());
+        verify(response).setStatus(403);
+    }
+
+    @Test
+    public void execute_shouldRejectGetRequest() {
+        LogoutAction action = new LogoutAction(mock(RememberMeService.class));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(request.getMethod()).thenReturn("GET");
         action.setServletRequest(request);
         action.setServletResponse(response);
 

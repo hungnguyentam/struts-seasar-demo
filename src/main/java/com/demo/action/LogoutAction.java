@@ -29,8 +29,14 @@ public class LogoutAction extends ActionSupport
 
     @Override
     public String execute() {
-        if (request != null && "POST".equalsIgnoreCase(request.getMethod())
-                && !CsrfUtil.isValid(request)) {
+        if (request != null
+                && !"POST".equalsIgnoreCase(request.getMethod())) {
+            if (response != null) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            }
+            return "forbidden";
+        }
+        if (!CsrfUtil.isValid(request)) {
             if (response != null) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             }

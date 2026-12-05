@@ -69,6 +69,10 @@ public class LoginAction extends ActionSupport
 
         User user = authService.login(usernameOrEmail, password);
         if (user == null) {
+            if (request != null) {
+                HttpSession session = request.getSession(true);
+                csrfToken = CsrfUtil.issue(session);
+            }
             message = "Tên đăng nhập/email hoặc mật khẩu không đúng.";
             return INPUT;
         }
