@@ -16,6 +16,7 @@
                         <li><a href="register">Đăng ký</a></li>
                         <li><a href="users">Danh sách đăng ký</a></li>
                     </c:if>
+                    <li><a href="change-password">Đổi mật khẩu</a></li>
                     <li>
                         <form action="logout" method="post" style="display:inline">
                             <input type="hidden" name="csrfToken"
