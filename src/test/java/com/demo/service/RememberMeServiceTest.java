@@ -29,8 +29,8 @@ public class RememberMeServiceTest {
         String[] parts = cookieValue.split(":", 2);
         assertEquals(2, parts.length);
         verify(dao).insert(any(RememberToken.class));
-        assertEquals(32, parts[0].length());
-        assertEquals(32, parts[1].length());
+        assertEquals(43, parts[0].length());
+        assertEquals(43, parts[1].length());
     }
 
     @Test

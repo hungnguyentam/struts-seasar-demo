@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Date;
 
 public class RememberMeService {
@@ -26,8 +27,8 @@ public class RememberMeService {
     }
 
     public String issue(long userId) {
-        String selector = randomHex(16);
-        String validator = randomHex(16);
+        String selector = randomToken();
+        String validator = randomToken();
         Date now = new Date();
 
         RememberToken token = new RememberToken();
@@ -65,7 +66,7 @@ public class RememberMeService {
             return null;
         }
 
-        String newValidator = randomHex(16);
+        String newValidator = randomToken();
         tokenDao.updateValidatorHash(parts[0], hash(newValidator));
         return new AuthResult(token.getUserId(),
                 parts[0] + ":" + newValidator,
@@ -82,10 +83,10 @@ public class RememberMeService {
         }
     }
 
-    private String randomHex(int byteCount) {
-        byte[] bytes = new byte[byteCount];
+    private String randomToken() {
+        byte[] bytes = new byte[32];
         random.nextBytes(bytes);
-        return toHex(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     private String hash(String value) {

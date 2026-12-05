@@ -18,7 +18,7 @@ public class CookieUtilTest {
 
         String header = CookieUtil.build(request, "remember_me=token", 1209600);
 
-        assertEquals("remember_me=token; Path=/demo; Max-Age=1209600; HttpOnly; Secure",
+        assertEquals("remember_me=token; Path=/demo; Max-Age=1209600; HttpOnly; Secure; SameSite=Lax",
                 header);
     }
 
@@ -30,7 +30,7 @@ public class CookieUtilTest {
 
         String header = CookieUtil.build(request, "remember_me=token", 0);
 
-        assertEquals("remember_me=token; Path=/; Max-Age=0; HttpOnly", header);
+        assertEquals("remember_me=token; Path=/; Max-Age=0; HttpOnly; SameSite=Lax", header);
     }
 
     @Test
@@ -41,6 +41,6 @@ public class CookieUtilTest {
 
         String header = CookieUtil.delete(request);
 
-        assertEquals("remember_me=; Path=/demo; Max-Age=0; HttpOnly", header);
+        assertEquals("remember_me=; Path=/demo; Max-Age=0; HttpOnly; SameSite=Lax", header);
     }
 }

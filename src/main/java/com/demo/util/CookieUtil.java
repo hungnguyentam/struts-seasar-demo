@@ -19,6 +19,7 @@ public final class CookieUtil {
         if (request.isSecure()) {
             header.append("; Secure");
         }
+        header.append("; SameSite=Lax");
         return header.toString();
     }
 
@@ -31,6 +32,7 @@ public final class CookieUtil {
         if (request.isSecure()) {
             header.append("; Secure");
         }
+        header.append("; SameSite=Lax");
         return header.toString();
     }
 

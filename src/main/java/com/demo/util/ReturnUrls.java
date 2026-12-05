@@ -23,13 +23,6 @@ public final class ReturnUrls {
                 return false;
             }
         }
-        if (returnUrl.indexOf('%') >= 0
-                || returnUrl.indexOf('{') >= 0
-                || returnUrl.indexOf('}') >= 0
-                || returnUrl.indexOf('$') >= 0
-                || returnUrl.indexOf('#') >= 0) {
-            return false;
-        }
         return true;
     }
 
