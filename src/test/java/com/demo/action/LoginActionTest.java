@@ -2,6 +2,7 @@ package com.demo.action;
 
 import com.demo.model.User;
 import com.demo.service.AuthService;
+import com.demo.service.RememberMeService;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -25,11 +26,13 @@ public class LoginActionTest {
     private HttpServletResponse response;
     private HttpSession oldSession;
     private HttpSession newSession;
+    private RememberMeService rememberMeService;
 
     @Before
     public void setUp() {
         authService = mock(AuthService.class);
-        action = new LoginAction(authService);
+        rememberMeService = mock(RememberMeService.class);
+        action = new LoginAction(authService, rememberMeService);
         request = mock(HttpServletRequest.class);
         response = mock(HttpServletResponse.class);
         oldSession = mock(HttpSession.class);
@@ -104,5 +107,44 @@ public class LoginActionTest {
         assertEquals("/users", action.getReturnUrl());
         assertSame(null, action.getRedirectTarget());
         verify(request, never()).getSession(true);
+    }
+
+    @Test
+    public void post_shouldIssueRememberCookieWhenChecked() {
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getSession(false)).thenReturn(oldSession);
+        when(request.getSession(true)).thenReturn(newSession);
+        when(request.getContextPath()).thenReturn("/demo");
+        when(request.isSecure()).thenReturn(false);
+
+        User user = new User();
+        user.setId(42);
+        when(authService.login("alice", "Password123")).thenReturn(user);
+        when(rememberMeService.issue(42)).thenReturn("selector:validator");
+        action.setUsernameOrEmail("alice");
+        action.setPassword("Password123");
+        action.setRememberMe(true);
+
+        assertEquals("success", action.execute());
+        verify(rememberMeService).issue(42);
+        verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
+                org.mockito.ArgumentMatchers.contains("remember=selector:validator"));
+    }
+
+    @Test
+    public void post_shouldNotIssueRememberCookieWhenUnchecked() {
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getSession(false)).thenReturn(oldSession);
+        when(request.getSession(true)).thenReturn(newSession);
+
+        User user = new User();
+        user.setId(42);
+        when(authService.login("alice", "Password123")).thenReturn(user);
+        action.setUsernameOrEmail("alice");
+        action.setPassword("Password123");
+        action.setRememberMe(false);
+
+        assertEquals("success", action.execute());
+        verify(rememberMeService, never()).issue(42);
     }
 }

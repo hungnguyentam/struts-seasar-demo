@@ -1,20 +1,23 @@
 package com.demo.action;
 
+import com.demo.service.RememberMeService;
 import org.junit.Test;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 
 public class LogoutActionTest {
 
     @Test
     public void execute_shouldInvalidateExistingSession() {
-        LogoutAction action = new LogoutAction();
+        LogoutAction action = new LogoutAction(mock(RememberMeService.class));
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpSession session = mock(HttpSession.class);
         when(request.getSession(false)).thenReturn(session);
@@ -26,11 +29,32 @@ public class LogoutActionTest {
 
     @Test
     public void execute_shouldIgnoreMissingSession() {
-        LogoutAction action = new LogoutAction();
+        LogoutAction action = new LogoutAction(mock(RememberMeService.class));
         HttpServletRequest request = mock(HttpServletRequest.class);
         when(request.getSession(false)).thenReturn(null);
         action.setServletRequest(request);
 
         assertEquals("success", action.execute());
+    }
+
+    @Test
+    public void execute_shouldRevokeRememberCookie() {
+        RememberMeService rememberMeService = mock(RememberMeService.class);
+        LogoutAction action = new LogoutAction(rememberMeService);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        HttpSession session = mock(HttpSession.class);
+        when(request.getSession(false)).thenReturn(session);
+        when(request.getCookies()).thenReturn(new javax.servlet.http.Cookie[] {
+                new javax.servlet.http.Cookie("remember", "selector:validator")
+        });
+        action.setServletRequest(request);
+        action.setServletResponse(response);
+
+        assertEquals("success", action.execute());
+        verify(rememberMeService).revoke("selector:validator");
+        verify(session).invalidate();
+        verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
+                org.mockito.ArgumentMatchers.contains("Max-Age=0"));
     }
 }

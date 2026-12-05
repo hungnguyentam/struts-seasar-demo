@@ -2,6 +2,8 @@ package com.demo.action;
 
 import com.demo.model.User;
 import com.demo.service.AuthService;
+import com.demo.service.RememberMeService;
+import com.demo.util.CookieUtil;
 import com.demo.util.ReturnUrls;
 import com.opensymphony.xwork2.ActionSupport;
 import org.apache.struts2.interceptor.ServletRequestAware;
@@ -19,17 +21,24 @@ public class LoginAction extends ActionSupport
     private String message;
     private String returnUrl;
     private String redirectTarget;
+    private boolean rememberMe;
     private HttpServletRequest request;
     private HttpServletResponse response;
 
     private final AuthService authService;
+    private final RememberMeService rememberMeService;
 
     public LoginAction() {
-        this(new AuthService());
+        this(new AuthService(), new RememberMeService());
     }
 
     LoginAction(AuthService authService) {
+        this(authService, new RememberMeService());
+    }
+
+    LoginAction(AuthService authService, RememberMeService rememberMeService) {
         this.authService = authService;
+        this.rememberMeService = rememberMeService;
     }
 
     @Override
@@ -58,6 +67,14 @@ public class LoginAction extends ActionSupport
             }
             HttpSession newSession = request.getSession(true);
             newSession.setAttribute("currentUser", user);
+            if (rememberMe) {
+                String cookieValue = rememberMeService.issue(user.getId());
+                String cookieHeader = CookieUtil.build(
+                        request, "remember=" + cookieValue, 1209600);
+                if (response != null) {
+                    response.addHeader("Set-Cookie", cookieHeader);
+                }
+            }
         }
 
         redirectTarget = ReturnUrls.isSafe(returnUrl) ? returnUrl : "/";
@@ -94,6 +111,14 @@ public class LoginAction extends ActionSupport
 
     public String getRedirectTarget() {
         return redirectTarget;
+    }
+
+    public boolean isRememberMe() {
+        return rememberMe;
+    }
+
+    public void setRememberMe(boolean rememberMe) {
+        this.rememberMe = rememberMe;
     }
 
     @Override

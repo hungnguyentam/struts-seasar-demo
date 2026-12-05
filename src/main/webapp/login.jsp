@@ -26,6 +26,12 @@
                 <input id="login-password" type="password" name="password" />
             </div>
             <div class="form-field">
+                <label>
+                    <input type="checkbox" name="rememberMe" value="true" />
+                    Ghi nhớ đăng nhập
+                </label>
+            </div>
+            <div class="form-field">
                 <button class="button-primary" type="submit">Đăng nhập</button>
             </div>
         </form>
