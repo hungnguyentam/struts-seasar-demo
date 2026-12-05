@@ -1,5 +1,8 @@
 package com.demo.filter;
 
+import com.demo.dao.UserDao;
+import com.demo.model.User;
+import com.demo.service.RememberMeService;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -7,6 +10,7 @@ import javax.servlet.FilterChain;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import javax.servlet.http.Cookie;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -20,14 +24,18 @@ public class AuthFilterTest {
     private HttpServletResponse response;
     private FilterChain chain;
     private HttpSession session;
+    private RememberMeService rememberMeService;
+    private UserDao userDao;
 
     @Before
     public void setUp() throws Exception {
-        filter = new AuthFilter();
         request = mock(HttpServletRequest.class);
         response = mock(HttpServletResponse.class);
         chain = mock(FilterChain.class);
         session = mock(HttpSession.class);
+        rememberMeService = mock(RememberMeService.class);
+        userDao = mock(UserDao.class);
+        filter = new AuthFilter(rememberMeService, userDao);
 
         when(request.getContextPath()).thenReturn("/demo");
         when(request.getRequestURI()).thenReturn("/demo/users");
@@ -106,5 +114,42 @@ public class AuthFilterTest {
 
         verify(response, org.mockito.Mockito.times(protectedPaths.length))
             .sendRedirect(org.mockito.Mockito.contains("/demo/login"));
+    }
+
+    @Test
+    public void shouldRestoreSessionFromValidRememberCookie() throws Exception {
+        when(request.getSession(false)).thenReturn(null);
+        when(request.getSession(true)).thenReturn(session);
+        when(request.getCookies()).thenReturn(new Cookie[] {
+                new Cookie("remember", "selector:validator")
+        });
+        RememberMeService.AuthResult result =
+                new RememberMeService.AuthResult(42, "selector:newvalidator");
+        when(rememberMeService.authenticate("selector:validator")).thenReturn(result);
+        User user = new User();
+        user.setId(42);
+        when(userDao.findById(42)).thenReturn(user);
+
+        filter.doFilter(request, response, chain);
+
+        verify(session).setAttribute("currentUser", user);
+        verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
+                org.mockito.ArgumentMatchers.contains("remember=selector:newvalidator"));
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    public void shouldDeleteCookieAndRedirectWhenRememberAuthenticationFails() throws Exception {
+        when(request.getSession(false)).thenReturn(null);
+        when(request.getCookies()).thenReturn(new Cookie[] {
+                new Cookie("remember", "bad:value")
+        });
+        when(rememberMeService.authenticate("bad:value")).thenReturn(null);
+
+        filter.doFilter(request, response, chain);
+
+        verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
+                org.mockito.ArgumentMatchers.contains("Max-Age=0"));
+        verify(response).sendRedirect("/demo/login?returnUrl=%2Fusers");
     }
 }

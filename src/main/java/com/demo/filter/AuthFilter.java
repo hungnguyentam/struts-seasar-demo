@@ -1,7 +1,12 @@
 package com.demo.filter;
 
+import com.demo.dao.UserDao;
+import com.demo.model.User;
+import com.demo.service.RememberMeService;
+import com.demo.util.CookieUtil;
 import com.demo.util.ReturnUrls;
 
+import javax.servlet.http.Cookie;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
@@ -16,6 +21,18 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 
 public class AuthFilter implements Filter {
+
+    private final RememberMeService rememberMeService;
+    private final UserDao userDao;
+
+    public AuthFilter() {
+        this(new RememberMeService(), new UserDao());
+    }
+
+    AuthFilter(RememberMeService rememberMeService, UserDao userDao) {
+        this.rememberMeService = rememberMeService;
+        this.userDao = userDao;
+    }
 
     @Override
     public void init(FilterConfig filterConfig) {
@@ -37,6 +54,15 @@ public class AuthFilter implements Filter {
         if (isWhitelisted(path) || isAuthenticated(httpRequest)) {
             chain.doFilter(request, response);
             return;
+        }
+
+        if (tryRememberMe(httpRequest, httpResponse)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        if (hasRememberCookie(httpRequest)) {
+            httpResponse.addHeader("Set-Cookie", CookieUtil.delete(httpRequest));
         }
 
         String loginUrl = contextPath + "/login";
@@ -64,6 +90,50 @@ public class AuthFilter implements Filter {
     private boolean isAuthenticated(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         return session != null && session.getAttribute("currentUser") != null;
+    }
+
+    private boolean tryRememberMe(HttpServletRequest request,
+                                  HttpServletResponse response) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return false;
+        }
+        for (Cookie cookie : cookies) {
+            if (!"remember".equals(cookie.getName())) {
+                continue;
+            }
+            RememberMeService.AuthResult result =
+                    rememberMeService.authenticate(cookie.getValue());
+            if (result == null) {
+                return false;
+            }
+            User user = userDao.findById(result.getUserId());
+            if (user == null) {
+                rememberMeService.revoke(cookie.getValue());
+                return false;
+            }
+            HttpSession session = request.getSession(true);
+            session.setAttribute("currentUser", user);
+            response.addHeader("Set-Cookie",
+                    CookieUtil.build(request,
+                            "remember=" + result.getCookieValue(),
+                            1209600));
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasRememberCookie(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return false;
+        }
+        for (Cookie cookie : cookies) {
+            if ("remember".equals(cookie.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String encode(String value) throws UnsupportedEncodingException {
