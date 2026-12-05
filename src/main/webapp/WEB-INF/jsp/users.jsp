@@ -20,6 +20,7 @@
                         <th style="text-align: left; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.2);">Username</th>
                         <th style="text-align: left; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.2);">Email</th>
                         <th style="text-align: left; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.2);">Status</th>
+                        <th style="text-align: left; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.2);">Mật khẩu</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -28,6 +29,18 @@
                             <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);"><c:out value="${user.username}" /></td>
                             <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);"><c:out value="${user.email}" /></td>
                             <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);"><c:out value="${user.status}" /></td>
+                            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <form action="${pageContext.request.contextPath}/reset-password" method="post">
+                                    <input type="hidden" name="csrfToken"
+                                           value="<c:out value="${sessionScope.csrfToken}" />" />
+                                    <input type="hidden" name="userId" value="${user.id}" />
+                                    <input type="password" name="newPassword"
+                                           minlength="8" placeholder="Mật khẩu mới" required />
+                                    <input type="password" name="confirmPassword"
+                                           minlength="8" placeholder="Xác nhận" required />
+                                    <button type="submit" class="button-primary">Đặt lại</button>
+                                </form>
+                            </td>
                         </tr>
                     </c:forEach>
                     </tbody>

@@ -42,6 +42,13 @@
             <interceptor-ref name="adminStack" />
         </action>
 
+        <action name="reset-password"
+                class="com.demo.action.ResetPasswordAction">
+            <result name="success" type="redirectAction">users</result>
+            <result name="input">/WEB-INF/jsp/users.jsp</result>
+            <interceptor-ref name="adminStack" />
+        </action>
+
         <action name="login"
                 class="com.demo.action.LoginAction">
             <result name="success" type="redirect">${redirectTarget}</result>
