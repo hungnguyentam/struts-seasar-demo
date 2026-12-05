@@ -12,7 +12,10 @@
             <c:when test="${not empty sessionScope.currentUser}">
                 <h2>Xin chào, ${sessionScope.currentUser.username}</h2>
                 <ul>
-                    <li><a href="users">Danh sách đăng ký</a></li>
+                    <c:if test="${sessionScope.currentUser.role == 'ADMIN'}">
+                        <li><a href="register">Đăng ký</a></li>
+                        <li><a href="users">Danh sách đăng ký</a></li>
+                    </c:if>
                     <li><a href="logout">Đăng xuất</a></li>
                 </ul>
             </c:when>

@@ -37,7 +37,7 @@
             </div>
         </form>
         <div class="link-row">
-            <a href="login">Đã có tài khoản? Đăng nhập</a>
+            <a href="${pageContext.request.contextPath}/users">Quay lại danh sách</a>
         </div>
     </div>
 </div>

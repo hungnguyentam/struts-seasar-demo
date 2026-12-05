@@ -32,13 +32,13 @@
         <action name="register"
                 class="com.demo.action.RegisterAction">
             <result name="success">/login.jsp</result>
-            <result name="input">/register.jsp</result>
+            <result name="input">/WEB-INF/jsp/register.jsp</result>
             <interceptor-ref name="adminStack" />
         </action>
 
         <action name="users"
                 class="com.demo.action.UsersAction">
-            <result name="success">/users.jsp</result>
+            <result name="success">/WEB-INF/jsp/users.jsp</result>
             <interceptor-ref name="adminStack" />
         </action>
 

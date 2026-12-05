@@ -35,7 +35,7 @@
             </c:otherwise>
         </c:choose>
         <div class="link-row">
-            <a href="index.jsp">Quay lại trang chủ</a>
+            <a href="${pageContext.request.contextPath}/">Quay lại trang chủ</a>
         </div>
     </div>
 </div>
