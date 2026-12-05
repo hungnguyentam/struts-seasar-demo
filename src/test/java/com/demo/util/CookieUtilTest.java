@@ -1,0 +1,46 @@
+package com.demo.util;
+
+import org.junit.Test;
+
+import javax.servlet.http.HttpServletRequest;
+
+import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public class CookieUtilTest {
+
+    @Test
+    public void build_shouldIncludeHttpOnlyPathMaxAgeAndSecureWhenHttps() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getContextPath()).thenReturn("/demo");
+        when(request.isSecure()).thenReturn(true);
+
+        String header = CookieUtil.build(request, "remember=token", 1209600);
+
+        assertEquals("remember=token; Path=/demo; Max-Age=1209600; HttpOnly; Secure",
+                header);
+    }
+
+    @Test
+    public void build_shouldUseRootPathAndNoSecureWhenHttp() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getContextPath()).thenReturn("");
+        when(request.isSecure()).thenReturn(false);
+
+        String header = CookieUtil.build(request, "remember=token", 0);
+
+        assertEquals("remember=token; Path=/; Max-Age=0; HttpOnly", header);
+    }
+
+    @Test
+    public void delete_shouldUseMaxAgeZeroAndHttpOnly() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getContextPath()).thenReturn("/demo");
+        when(request.isSecure()).thenReturn(false);
+
+        String header = CookieUtil.delete(request);
+
+        assertEquals("remember=; Path=/demo; Max-Age=0; HttpOnly", header);
+    }
+}
