@@ -28,7 +28,7 @@
 
         <action name="login"
                 class="com.demo.action.LoginAction">
-            <result name="success" type="redirect">${#request.contextPath}/</result>
+            <result name="success" type="redirect">${redirectTarget}</result>
             <result name="input">/login.jsp</result>
         </action>
 

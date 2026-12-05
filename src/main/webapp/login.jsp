@@ -16,6 +16,7 @@
         </c:if>
         <div id="login-error" class="alert" style="display:none"></div>
         <form id="login-form" action="login" method="post">
+            <input type="hidden" name="returnUrl" value="<c:out value="${returnUrl}" />" />
             <div class="form-field">
                 <label>Username hoặc Email:</label>
                 <input id="login-usernameOrEmail" type="text" name="usernameOrEmail" value="${usernameOrEmail}" />
@@ -28,9 +29,6 @@
                 <button class="button-primary" type="submit">Đăng nhập</button>
             </div>
         </form>
-        <div class="link-row">
-            <a href="register">Chưa có tài khoản? Đăng ký</a>
-        </div>
     </div>
 </div>
 </body>

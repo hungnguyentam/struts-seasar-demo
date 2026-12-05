@@ -1,0 +1,108 @@
+package com.demo.action;
+
+import com.demo.model.User;
+import com.demo.service.AuthService;
+import org.junit.Before;
+import org.junit.Test;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+public class LoginActionTest {
+
+    private AuthService authService;
+    private LoginAction action;
+    private HttpServletRequest request;
+    private HttpServletResponse response;
+    private HttpSession oldSession;
+    private HttpSession newSession;
+
+    @Before
+    public void setUp() {
+        authService = mock(AuthService.class);
+        action = new LoginAction(authService);
+        request = mock(HttpServletRequest.class);
+        response = mock(HttpServletResponse.class);
+        oldSession = mock(HttpSession.class);
+        newSession = mock(HttpSession.class);
+        action.setServletRequest(request);
+        action.setServletResponse(response);
+    }
+
+    @Test
+    public void get_shouldReturnInputAndNoMessage() {
+        when(request.getMethod()).thenReturn("GET");
+
+        assertEquals("input", action.execute());
+        assertNull(action.getMessage());
+    }
+
+    @Test
+    public void get_shouldRedirectWhenAlreadyLoggedIn() {
+        when(request.getMethod()).thenReturn("GET");
+        when(request.getSession(false)).thenReturn(oldSession);
+        when(oldSession.getAttribute("currentUser")).thenReturn(new User());
+
+        assertEquals("success", action.execute());
+        assertEquals("/", action.getRedirectTarget());
+    }
+
+    @Test
+    public void post_shouldCreateNewSessionAndRedirectToSafeReturnUrl() {
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getSession(false)).thenReturn(oldSession);
+        when(request.getSession(true)).thenReturn(newSession);
+        when(request.getContextPath()).thenReturn("/demo");
+
+        User user = new User();
+        when(authService.login("alice", "Password123")).thenReturn(user);
+        action.setUsernameOrEmail("alice");
+        action.setPassword("Password123");
+        action.setReturnUrl("/users");
+
+        assertEquals("success", action.execute());
+        verify(oldSession).invalidate();
+        verify(newSession).setAttribute("currentUser", user);
+        assertEquals("/users", action.getRedirectTarget());
+    }
+
+    @Test
+    public void post_shouldRejectUnsafeReturnUrl() {
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getSession(false)).thenReturn(oldSession);
+        when(request.getSession(true)).thenReturn(newSession);
+
+        User user = new User();
+        when(authService.login("alice", "Password123")).thenReturn(user);
+        action.setUsernameOrEmail("alice");
+        action.setPassword("Password123");
+        action.setReturnUrl("//evil.com");
+
+        assertEquals("success", action.execute());
+        assertEquals("/", action.getRedirectTarget());
+    }
+
+    @Test
+    public void post_shouldKeepMessageAndReturnUrlOnFailure() {
+        when(request.getMethod()).thenReturn("POST");
+        when(authService.login("alice", "WrongPassword")).thenReturn(null);
+        action.setUsernameOrEmail("alice");
+        action.setPassword("WrongPassword");
+        action.setReturnUrl("/users");
+
+        assertEquals("input", action.execute());
+        assertEquals("Tên đăng nhập/email hoặc mật khẩu không đúng.", action.getMessage());
+        assertEquals("/users", action.getReturnUrl());
+        assertSame(null, action.getRedirectTarget());
+        verify(request, never()).getSession(true);
+    }
+}
