@@ -86,6 +86,16 @@ public class RememberMeServiceTest {
         verify(dao).deleteBySelector("selector");
     }
 
+    @Test
+    public void revokeAllForUser_shouldDeleteAllUserTokens() {
+        RememberTokenDao dao = mock(RememberTokenDao.class);
+        RememberMeService service = new RememberMeService(dao);
+
+        service.revokeAllForUser(42);
+
+        verify(dao).deleteByUserId(42);
+    }
+
     private String rememberMeHash(String value) {
         try {
             java.security.MessageDigest digest =

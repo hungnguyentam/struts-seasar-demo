@@ -83,6 +83,10 @@ public class RememberMeService {
         }
     }
 
+    public void revokeAllForUser(long userId) {
+        tokenDao.deleteByUserId(userId);
+    }
+
     private String randomToken() {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);

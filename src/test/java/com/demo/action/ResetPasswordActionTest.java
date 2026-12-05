@@ -3,6 +3,7 @@ package com.demo.action;
 import com.demo.dao.UserDao;
 import com.demo.model.User;
 import com.demo.service.PasswordChangeService;
+import com.demo.service.RememberMeService;
 import com.demo.util.CsrfUtil;
 import org.junit.Before;
 import org.junit.Test;
@@ -22,6 +23,7 @@ public class ResetPasswordActionTest {
     private UserDao userDao;
     private PasswordChangeService passwordChangeService;
     private ResetPasswordAction action;
+    private RememberMeService rememberMeService;
     private HttpServletRequest request;
     private HttpServletResponse response;
     private HttpSession session;
@@ -30,7 +32,9 @@ public class ResetPasswordActionTest {
     public void setUp() {
         userDao = mock(UserDao.class);
         passwordChangeService = mock(PasswordChangeService.class);
-        action = new ResetPasswordAction(userDao, passwordChangeService);
+        rememberMeService = mock(RememberMeService.class);
+        action = new ResetPasswordAction(
+                userDao, passwordChangeService, rememberMeService);
         request = mock(HttpServletRequest.class);
         response = mock(HttpServletResponse.class);
         session = mock(HttpSession.class);
@@ -60,8 +64,10 @@ public class ResetPasswordActionTest {
         action.setConfirmPassword("NewPassword123");
         when(userDao.findById(42)).thenReturn(null);
 
-        assertEquals("input", action.execute());
+        assertEquals("success", action.execute());
         assertEquals("Người dùng không tồn tại.", action.getMessage());
+        verify(session).setAttribute("flashMessage",
+                "Người dùng không tồn tại.");
         verify(passwordChangeService, never()).resetPassword(
                 org.mockito.ArgumentMatchers.any(User.class),
                 org.mockito.ArgumentMatchers.anyString(),
@@ -82,6 +88,7 @@ public class ResetPasswordActionTest {
 
         assertEquals("success", action.execute());
         assertEquals("Đã đổi mật khẩu cho người dùng.", action.getMessage());
+        verify(rememberMeService).revokeAllForUser(42);
     }
 
     @Test
@@ -98,8 +105,10 @@ public class ResetPasswordActionTest {
         action.setNewPassword("short");
         action.setConfirmPassword("short");
 
-        assertEquals("input", action.execute());
+        assertEquals("success", action.execute());
         assertEquals("Password must be at least 8 characters.", action.getMessage());
+        verify(session).setAttribute("flashMessage",
+                "Password must be at least 8 characters.");
         assertEquals("alice", target.getUsername());
         assertEquals("USER", target.getRole());
     }

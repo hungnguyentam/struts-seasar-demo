@@ -81,6 +81,18 @@ public class RememberTokenDao {
         }
     }
 
+    public boolean deleteByUserId(long userId) {
+        String sql = "delete from remember_token where user_id = ?";
+        try (Connection connection = DatabaseUtil.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, userId);
+            return stmt.executeUpdate() >= 0;
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Unable to delete remember tokens by user", e);
+        }
+    }
+
     private RememberToken mapRow(ResultSet rs) throws SQLException {
         RememberToken token = new RememberToken();
         token.setId(rs.getLong("id"));

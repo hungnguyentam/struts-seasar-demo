@@ -80,6 +80,7 @@ public class ChangePasswordAction extends ActionSupport
             return INPUT;
         }
 
+        rememberMeService.revokeAllForUser(currentUser.getId());
         revokeRememberMe(request, response);
         session.invalidate();
         redirectTarget = "/login";

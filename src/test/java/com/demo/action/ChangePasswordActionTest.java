@@ -98,6 +98,7 @@ public class ChangePasswordActionTest {
 
         assertEquals("success", action.execute());
         verify(oldSession).invalidate();
+        verify(rememberMeService).revokeAllForUser(currentUser.getId());
         verify(rememberMeService).revoke("selector:validator");
         verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
                 org.mockito.ArgumentMatchers.contains("Max-Age=0"));
