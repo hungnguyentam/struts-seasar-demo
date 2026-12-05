@@ -16,6 +16,7 @@
         </c:if>
         <div id="login-error" class="alert" style="display:none"></div>
         <form id="login-form" action="login" method="post">
+            <input type="hidden" name="csrfToken" value="<c:out value="${csrfToken}" />" />
             <input type="hidden" name="returnUrl" value="<c:out value="${returnUrl}" />" />
             <div class="form-field">
                 <label>Username hoặc Email:</label>

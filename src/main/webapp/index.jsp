@@ -16,7 +16,13 @@
                         <li><a href="register">Đăng ký</a></li>
                         <li><a href="users">Danh sách đăng ký</a></li>
                     </c:if>
-                    <li><a href="logout">Đăng xuất</a></li>
+                    <li>
+                        <form action="logout" method="post" style="display:inline">
+                            <input type="hidden" name="csrfToken"
+                                   value="<c:out value="${sessionScope.csrfToken}" />" />
+                            <button type="submit" class="button-primary">Đăng xuất</button>
+                        </form>
+                    </li>
                 </ul>
             </c:when>
             <c:otherwise>

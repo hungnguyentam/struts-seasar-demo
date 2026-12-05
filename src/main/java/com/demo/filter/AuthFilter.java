@@ -4,6 +4,7 @@ import com.demo.dao.UserDao;
 import com.demo.model.User;
 import com.demo.service.RememberMeService;
 import com.demo.util.CookieUtil;
+import com.demo.util.CsrfUtil;
 import com.demo.util.ReturnUrls;
 
 import javax.servlet.http.Cookie;
@@ -118,6 +119,7 @@ public class AuthFilter implements Filter {
             }
             HttpSession session = request.getSession(true);
             session.setAttribute("currentUser", user);
+            CsrfUtil.issue(session);
             long maxAge = Math.max(0,
                     (result.getExpiresAt().getTime()
                             - System.currentTimeMillis()) / 1000);

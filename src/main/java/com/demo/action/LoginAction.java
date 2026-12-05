@@ -4,6 +4,7 @@ import com.demo.model.User;
 import com.demo.service.AuthService;
 import com.demo.service.RememberMeService;
 import com.demo.util.CookieUtil;
+import com.demo.util.CsrfUtil;
 import com.demo.util.ReturnUrls;
 import com.opensymphony.xwork2.ActionSupport;
 import org.apache.struts2.interceptor.ServletRequestAware;
@@ -23,6 +24,7 @@ public class LoginAction extends ActionSupport
     private String returnUrl;
     private String redirectTarget;
     private boolean rememberMe;
+    private String csrfToken;
     private HttpServletRequest request;
     private HttpServletResponse response;
 
@@ -51,8 +53,18 @@ public class LoginAction extends ActionSupport
                 redirectTarget = "/";
                 return SUCCESS;
             }
+            HttpSession session = request.getSession(true);
+            csrfToken = CsrfUtil.issue(session);
             message = null;
             return INPUT;
+        }
+
+        if (request != null && "POST".equalsIgnoreCase(request.getMethod())
+                && !CsrfUtil.isValid(request)) {
+            if (response != null) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            }
+            return "forbidden";
         }
 
         User user = authService.login(usernameOrEmail, password);
@@ -68,6 +80,7 @@ public class LoginAction extends ActionSupport
             }
             HttpSession newSession = request.getSession(true);
             newSession.setAttribute("currentUser", user);
+            CsrfUtil.issue(newSession);
             if (rememberMe) {
                 String cookieValue = rememberMeService.issue(user.getId());
                 String cookieHeader = CookieUtil.build(
@@ -130,6 +143,10 @@ public class LoginAction extends ActionSupport
 
     public boolean isRememberMe() {
         return rememberMe;
+    }
+
+    public String getCsrfToken() {
+        return csrfToken;
     }
 
     public void setRememberMe(boolean rememberMe) {

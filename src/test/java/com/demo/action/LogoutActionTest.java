@@ -11,7 +11,6 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.never;
 
 public class LogoutActionTest {
 
@@ -56,5 +55,19 @@ public class LogoutActionTest {
         verify(session).invalidate();
         verify(response).addHeader(org.mockito.ArgumentMatchers.eq("Set-Cookie"),
                 org.mockito.ArgumentMatchers.contains("Max-Age=0"));
+    }
+
+    @Test
+    public void execute_shouldRejectMissingCsrfToken() {
+        LogoutAction action = new LogoutAction(mock(RememberMeService.class));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getParameter("csrfToken")).thenReturn(null);
+        action.setServletRequest(request);
+        action.setServletResponse(response);
+
+        assertEquals("forbidden", action.execute());
+        verify(response).setStatus(403);
     }
 }

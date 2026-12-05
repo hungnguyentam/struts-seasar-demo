@@ -37,6 +37,10 @@ public class LoginActionTest {
         response = mock(HttpServletResponse.class);
         oldSession = mock(HttpSession.class);
         newSession = mock(HttpSession.class);
+        when(request.getSession(true)).thenReturn(newSession);
+        when(request.getParameter("csrfToken")).thenReturn("csrf-token");
+        when(oldSession.getAttribute(com.demo.util.CsrfUtil.SESSION_KEY))
+                .thenReturn("csrf-token");
         action.setServletRequest(request);
         action.setServletResponse(response);
     }
@@ -97,6 +101,7 @@ public class LoginActionTest {
     @Test
     public void post_shouldKeepMessageAndReturnUrlOnFailure() {
         when(request.getMethod()).thenReturn("POST");
+        when(request.getSession(false)).thenReturn(oldSession);
         when(authService.login("alice", "WrongPassword")).thenReturn(null);
         action.setUsernameOrEmail("alice");
         action.setPassword("WrongPassword");
@@ -107,6 +112,18 @@ public class LoginActionTest {
         assertEquals("/users", action.getReturnUrl());
         assertSame(null, action.getRedirectTarget());
         verify(request, never()).getSession(true);
+    }
+
+    @Test
+    public void post_shouldRejectMissingCsrfToken() {
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getParameter("csrfToken")).thenReturn(null);
+
+        action.setUsernameOrEmail("alice");
+        action.setPassword("Password123");
+
+        assertEquals("forbidden", action.execute());
+        verify(response).setStatus(403);
     }
 
     @Test

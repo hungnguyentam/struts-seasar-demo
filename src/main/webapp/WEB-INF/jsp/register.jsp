@@ -16,6 +16,7 @@
         </c:if>
         <div id="register-error" class="alert" style="display:none"></div>
         <form id="register-form" action="register" method="post">
+            <input type="hidden" name="csrfToken" value="<c:out value="${csrfToken}" />" />
             <div class="form-field">
                 <label>Username:</label>
                 <input id="register-username" type="text" name="username" value="<c:out value="${username}" />" />

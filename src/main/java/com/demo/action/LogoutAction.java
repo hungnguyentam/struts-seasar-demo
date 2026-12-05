@@ -2,6 +2,7 @@ package com.demo.action;
 
 import com.demo.service.RememberMeService;
 import com.demo.util.CookieUtil;
+import com.demo.util.CsrfUtil;
 import com.opensymphony.xwork2.ActionSupport;
 import org.apache.struts2.interceptor.ServletRequestAware;
 import org.apache.struts2.interceptor.ServletResponseAware;
@@ -28,6 +29,13 @@ public class LogoutAction extends ActionSupport
 
     @Override
     public String execute() {
+        if (request != null && "POST".equalsIgnoreCase(request.getMethod())
+                && !CsrfUtil.isValid(request)) {
+            if (response != null) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            }
+            return "forbidden";
+        }
         if (request != null) {
             Cookie[] cookies = request.getCookies();
             if (cookies != null) {
