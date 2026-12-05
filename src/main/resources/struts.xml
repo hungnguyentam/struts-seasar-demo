@@ -10,6 +10,20 @@
              namespace="/"
              extends="struts-default">
 
+        <interceptors>
+            <interceptor name="adminInterceptor"
+                         class="com.demo.interceptor.AdminInterceptor" />
+            <interceptor-stack name="adminStack">
+                <interceptor-ref name="adminInterceptor" />
+                <interceptor-ref name="defaultStack" />
+            </interceptor-stack>
+        </interceptors>
+
+        <global-results>
+            <result name="forbidden">/forbidden.jsp</result>
+            <result name="login" type="redirect">/login</result>
+        </global-results>
+
         <action name="hello"
                 class="com.demo.action.HelloAction">
             <result>/hello.jsp</result>
@@ -19,11 +33,13 @@
                 class="com.demo.action.RegisterAction">
             <result name="success">/login.jsp</result>
             <result name="input">/register.jsp</result>
+            <interceptor-ref name="adminStack" />
         </action>
 
         <action name="users"
                 class="com.demo.action.UsersAction">
             <result name="success">/users.jsp</result>
+            <interceptor-ref name="adminStack" />
         </action>
 
         <action name="login"
