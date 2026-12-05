@@ -120,4 +120,64 @@ public class AuthServiceTest {
 
         // no exception expected
     }
+
+    @Test
+    public void ensureInitialAdmin_shouldDoNothingWhenAdminExists() {
+        UserDao userDao = mock(UserDao.class);
+        when(userDao.existsByRole("ADMIN")).thenReturn(true);
+        AuthService authService = new AuthService(userDao);
+
+        assertNull(authService.ensureInitialAdmin("secret"));
+        verify(userDao, never()).findByUsername("admin");
+    }
+
+    @Test
+    public void ensureInitialAdmin_shouldPromoteExistingAdminUsername() {
+        UserDao userDao = mock(UserDao.class);
+        when(userDao.existsByRole("ADMIN")).thenReturn(false);
+        User admin = new User();
+        admin.setUsername("admin");
+        admin.setRole("USER");
+        admin.setPasswordHash("existing-password-hash");
+        when(userDao.findByUsername("admin")).thenReturn(admin);
+        AuthService authService = new AuthService(userDao);
+
+        assertNull(authService.ensureInitialAdmin("secret"));
+        assertEquals("ADMIN", admin.getRole());
+        assertEquals("existing-password-hash", admin.getPasswordHash());
+        verify(userDao).update(admin);
+    }
+
+    @Test
+    public void ensureInitialAdmin_shouldCreateAdminWithEnvironmentPassword() {
+        UserDao userDao = mock(UserDao.class);
+        when(userDao.existsByRole("ADMIN")).thenReturn(false);
+        when(userDao.findByUsername("admin")).thenReturn(null);
+        AuthService authService = new AuthService(userDao);
+
+        assertNull(authService.ensureInitialAdmin("EnvironmentSecret123"));
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userDao).insert(captor.capture());
+
+        User admin = captor.getValue();
+        assertEquals("admin", admin.getUsername());
+        assertEquals("admin@localhost", admin.getEmail());
+        assertEquals("ADMIN", admin.getRole());
+        assertEquals("ACTIVE", admin.getStatus());
+        assertTrue(PasswordUtil.verifyPassword("EnvironmentSecret123", admin.getPasswordHash()));
+    }
+
+    @Test
+    public void ensureInitialAdmin_shouldGenerateSixteenCharacterPassword() {
+        UserDao userDao = mock(UserDao.class);
+        when(userDao.existsByRole("ADMIN")).thenReturn(false);
+        when(userDao.findByUsername("admin")).thenReturn(null);
+        AuthService authService = new AuthService(userDao);
+
+        String generated = authService.ensureInitialAdmin(null);
+
+        assertNotNull(generated);
+        assertEquals(16, generated.length());
+        verify(userDao).insert(any(User.class));
+    }
 }

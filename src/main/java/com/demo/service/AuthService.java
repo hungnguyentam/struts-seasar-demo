@@ -5,6 +5,7 @@ import com.demo.model.User;
 import com.demo.util.PasswordUtil;
 
 import javax.servlet.http.HttpSession;
+import java.security.SecureRandom;
 import java.util.Date;
 import java.util.List;
 
@@ -77,6 +78,49 @@ public class AuthService {
         if (session != null) {
             session.invalidate();
         }
+    }
+
+    public String ensureInitialAdmin(String envPassword) {
+        if (userDao.existsByRole("ADMIN")) {
+            return null;
+        }
+
+        User admin = userDao.findByUsername("admin");
+        if (admin != null) {
+            admin.setRole("ADMIN");
+            admin.setUpdatedAt(new Date());
+            userDao.update(admin);
+            return null;
+        }
+
+        String plainPassword;
+        if (envPassword != null && !envPassword.trim().isEmpty()) {
+            plainPassword = envPassword;
+        } else {
+            plainPassword = generatePassword();
+        }
+
+        User newAdmin = new User();
+        newAdmin.setUsername("admin");
+        newAdmin.setEmail("admin@localhost");
+        newAdmin.setPasswordHash(PasswordUtil.createHash(plainPassword));
+        newAdmin.setStatus("ACTIVE");
+        newAdmin.setRole("ADMIN");
+        Date now = new Date();
+        newAdmin.setCreatedAt(now);
+        newAdmin.setUpdatedAt(now);
+        userDao.insert(newAdmin);
+        return envPassword != null && !envPassword.trim().isEmpty() ? null : plainPassword;
+    }
+
+    private String generatePassword() {
+        String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        SecureRandom random = new SecureRandom();
+        StringBuilder password = new StringBuilder(16);
+        for (int i = 0; i < 16; i++) {
+            password.append(alphabet.charAt(random.nextInt(alphabet.length())));
+        }
+        return password.toString();
     }
 
     private boolean isBlank(String value) {
