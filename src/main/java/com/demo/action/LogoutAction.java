@@ -1,24 +1,28 @@
 package com.demo.action;
 
 import com.opensymphony.xwork2.ActionSupport;
-import org.apache.struts2.interceptor.SessionAware;
+import org.apache.struts2.interceptor.ServletRequestAware;
 
-import java.util.Map;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 
-public class LogoutAction extends ActionSupport implements SessionAware {
+public class LogoutAction extends ActionSupport implements ServletRequestAware {
 
-    private Map<String, Object> session;
+    private HttpServletRequest request;
 
     @Override
     public String execute() {
-        if (session != null) {
-            session.clear();
+        if (request != null) {
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                session.invalidate();
+            }
         }
         return SUCCESS;
     }
 
     @Override
-    public void setSession(Map<String, Object> session) {
-        this.session = session;
+    public void setServletRequest(HttpServletRequest request) {
+        this.request = request;
     }
 }
