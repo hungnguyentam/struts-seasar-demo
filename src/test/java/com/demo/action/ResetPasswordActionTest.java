@@ -3,7 +3,6 @@ package com.demo.action;
 import com.demo.dao.UserDao;
 import com.demo.model.User;
 import com.demo.service.PasswordChangeService;
-import com.demo.service.RememberMeService;
 import com.demo.util.CsrfUtil;
 import org.junit.Before;
 import org.junit.Test;
@@ -23,7 +22,6 @@ public class ResetPasswordActionTest {
     private UserDao userDao;
     private PasswordChangeService passwordChangeService;
     private ResetPasswordAction action;
-    private RememberMeService rememberMeService;
     private HttpServletRequest request;
     private HttpServletResponse response;
     private HttpSession session;
@@ -32,9 +30,7 @@ public class ResetPasswordActionTest {
     public void setUp() {
         userDao = mock(UserDao.class);
         passwordChangeService = mock(PasswordChangeService.class);
-        rememberMeService = mock(RememberMeService.class);
-        action = new ResetPasswordAction(
-                userDao, passwordChangeService, rememberMeService);
+        action = new ResetPasswordAction(userDao, passwordChangeService);
         request = mock(HttpServletRequest.class);
         response = mock(HttpServletResponse.class);
         session = mock(HttpSession.class);
@@ -88,7 +84,6 @@ public class ResetPasswordActionTest {
 
         assertEquals("success", action.execute());
         assertEquals("Đã đổi mật khẩu cho người dùng.", action.getMessage());
-        verify(rememberMeService).revokeAllForUser(42);
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.demo.action;
 
 import com.demo.model.User;
+import com.demo.dao.UserDao;
 import com.demo.service.PasswordChangeService;
 import com.demo.service.RememberMeService;
 import com.demo.util.CookieUtil;
@@ -27,15 +28,24 @@ public class ChangePasswordAction extends ActionSupport
     private HttpServletResponse response;
     private final PasswordChangeService passwordChangeService;
     private final RememberMeService rememberMeService;
+    private final UserDao userDao;
 
     public ChangePasswordAction() {
-        this(new PasswordChangeService(), new RememberMeService());
+        this(new PasswordChangeService(), new RememberMeService(),
+                new UserDao());
     }
 
     ChangePasswordAction(PasswordChangeService passwordChangeService,
                          RememberMeService rememberMeService) {
+        this(passwordChangeService, rememberMeService, new UserDao());
+    }
+
+    ChangePasswordAction(PasswordChangeService passwordChangeService,
+                         RememberMeService rememberMeService,
+                         UserDao userDao) {
         this.passwordChangeService = passwordChangeService;
         this.rememberMeService = rememberMeService;
+        this.userDao = userDao;
     }
 
     @Override
@@ -72,8 +82,13 @@ public class ChangePasswordAction extends ActionSupport
             return "login";
         }
 
+        User latestUser = currentUser.getId() > 0
+                ? userDao.findById(currentUser.getId()) : null;
+        if (latestUser == null) {
+            return "login";
+        }
         String error = passwordChangeService.changeOwnPassword(
-                currentUser, currentPassword, newPassword, confirmPassword);
+                latestUser, currentPassword, newPassword, confirmPassword);
         if (error != null) {
             csrfToken = CsrfUtil.issue(request.getSession(true));
             message = error;

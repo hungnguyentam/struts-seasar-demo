@@ -1,6 +1,7 @@
 package com.demo.action;
 
 import com.demo.model.User;
+import com.demo.dao.UserDao;
 import com.demo.service.PasswordChangeService;
 import com.demo.service.RememberMeService;
 import com.demo.util.CsrfUtil;
@@ -29,17 +30,22 @@ public class ChangePasswordActionTest {
     private HttpSession oldSession;
     private HttpSession newSession;
     private User currentUser;
+    private UserDao userDao;
 
     @Before
     public void setUp() {
         passwordChangeService = mock(PasswordChangeService.class);
         rememberMeService = mock(RememberMeService.class);
-        action = new ChangePasswordAction(passwordChangeService, rememberMeService);
+        userDao = mock(UserDao.class);
+        action = new ChangePasswordAction(
+                passwordChangeService, rememberMeService, userDao);
         request = mock(HttpServletRequest.class);
         response = mock(HttpServletResponse.class);
         oldSession = mock(HttpSession.class);
         newSession = mock(HttpSession.class);
         currentUser = new User();
+        currentUser.setId(42);
+        when(userDao.findById(42)).thenReturn(currentUser);
         action.setServletRequest(request);
         action.setServletResponse(response);
         when(request.getSession(false)).thenReturn(oldSession);
@@ -120,5 +126,25 @@ public class ChangePasswordActionTest {
         assertEquals("success", action.execute());
         verify(oldSession).invalidate();
         assertEquals("/login", action.getRedirectTarget());
+    }
+
+    @Test
+    public void post_shouldVerifyAgainstLatestDatabaseUser() {
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getParameter("csrfToken")).thenReturn("valid-token");
+        when(oldSession.getAttribute(CsrfUtil.SESSION_KEY)).thenReturn("valid-token");
+        User latestUser = new User();
+        latestUser.setId(42);
+        when(userDao.findById(42)).thenReturn(latestUser);
+        when(passwordChangeService.changeOwnPassword(
+                latestUser, "OldPassword123", "NewPassword123", "NewPassword123"))
+                .thenReturn(null);
+        action.setCurrentPassword("OldPassword123");
+        action.setNewPassword("NewPassword123");
+        action.setConfirmPassword("NewPassword123");
+
+        assertEquals("success", action.execute());
+        verify(passwordChangeService).changeOwnPassword(
+                latestUser, "OldPassword123", "NewPassword123", "NewPassword123");
     }
 }

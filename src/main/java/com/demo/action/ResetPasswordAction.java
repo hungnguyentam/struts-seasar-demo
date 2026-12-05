@@ -3,7 +3,6 @@ package com.demo.action;
 import com.demo.dao.UserDao;
 import com.demo.model.User;
 import com.demo.service.PasswordChangeService;
-import com.demo.service.RememberMeService;
 import com.demo.util.CsrfUtil;
 import com.opensymphony.xwork2.ActionSupport;
 import org.apache.struts2.interceptor.ServletRequestAware;
@@ -24,24 +23,15 @@ public class ResetPasswordAction extends ActionSupport
     private HttpServletResponse response;
     private final UserDao userDao;
     private final PasswordChangeService passwordChangeService;
-    private final RememberMeService rememberMeService;
 
     public ResetPasswordAction() {
-        this(new UserDao(), new PasswordChangeService(),
-                new RememberMeService());
+        this(new UserDao(), new PasswordChangeService());
     }
 
     ResetPasswordAction(UserDao userDao,
                         PasswordChangeService passwordChangeService) {
-        this(userDao, passwordChangeService, new RememberMeService());
-    }
-
-    ResetPasswordAction(UserDao userDao,
-                        PasswordChangeService passwordChangeService,
-                        RememberMeService rememberMeService) {
         this.userDao = userDao;
         this.passwordChangeService = passwordChangeService;
-        this.rememberMeService = rememberMeService;
     }
 
     @Override
@@ -88,7 +78,6 @@ public class ResetPasswordAction extends ActionSupport
             return SUCCESS;
         }
 
-        rememberMeService.revokeAllForUser(target.getId());
         session.setAttribute("flashMessage",
                 "Đã đổi mật khẩu cho người dùng.");
         message = "Đã đổi mật khẩu cho người dùng.";
