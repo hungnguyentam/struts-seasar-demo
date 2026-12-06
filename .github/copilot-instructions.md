@@ -57,6 +57,9 @@ Known stack (verify in `pom.xml` before relying on it): Java 8, Struts2 2.3.37, 
   - Claude Code: `.claude/agents/<name>.md`
   - Agents: `code-reviewer`, `unit-test-writer`, `bug-fixer`, `security-auditor`.
 - When changing an agent, update both copies.
+- Feature workflow prompt (Discovery → Spec → Plan → Implement → Review, MANUAL gates): single source `.github/prompts/feature-workflow.prompt.md`.
+  - Copilot: `/feature-workflow` in Copilot Chat.
+  - Claude Code: `/feature-workflow <requirement>` (`.claude/commands/feature-workflow.md` imports the same file).
 
 ---
 
